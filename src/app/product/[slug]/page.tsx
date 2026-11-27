@@ -1,40 +1,21 @@
-"use client";
-
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import { authClient } from "@/lib/auth-client";
-import { formatPercent, formatPrice, unitLabel, type Product } from "@/lib/products";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { getAuth } from "@/lib/auth";
+import { formatPercent, formatPrice, getProduct, unitLabel } from "@/lib/products";
 
-export default function ProductDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-  const [product, setProduct] = useState<Product>();
-  const [loading, setLoading] = useState(true);
+export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
+  const { slug } = await params;
+  const session = await getAuth().api.getSession({ headers: await headers() });
 
-  useEffect(() => {
-    if (isPending) return;
-    fetch(`/api/products/${encodeURIComponent(slug)}`).then(async (response) => {
-      if (response.status === 404) return undefined;
-      if (!response.ok) throw new Error("পণ্যের তথ্য লোড করা যায়নি");
-      return response.json() as Promise<Product>;
-    }).then((foundProduct) => {
-      setProduct(foundProduct);
-      if (foundProduct && !session?.user) {
-        toast.error("পণ্যের বিস্তারিত দেখতে সাইন ইন করুন");
-        router.replace(`/signin?callbackUrl=${encodeURIComponent(`/product/${slug}`)}`);
-      }
-    }).catch((error: unknown) => {
-      console.error("Failed to load product details", error);
-      toast.error("পণ্যের তথ্য লোড করা যায়নি");
-    }).finally(() => setLoading(false));
-  }, [isPending, session, router, slug]);
+  if (!session?.user) {
+    redirect(`/signin?callbackUrl=${encodeURIComponent(`/product/${slug}`)}`);
+  }
 
-  if (isPending || loading) return <main className="container loading-main"><div className="skeleton category-heading" /><div className="skeleton-card detail-skeleton" /></main>;
-  if (!product) return <main className="empty-page"><span className="empty-icon">🧺</span><p className="eyebrow">পণ্যটি পাওয়া যায়নি</p><h1>এই পণ্যটি আর তালিকায় নেই</h1><Link href="/" className="button">হোম পেজে ফিরে যান</Link></main>;
-  if (!session?.user) return <main className="loading-main" />;
+  const product = await getProduct(slug);
+  if (!product) notFound();
 
   const prices = product.markets.flatMap((market) => [market.min, market.max]);
   const minPrice = prices.length ? Math.min(...prices) : product.today;

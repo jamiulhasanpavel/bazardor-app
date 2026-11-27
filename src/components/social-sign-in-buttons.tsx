@@ -50,6 +50,15 @@ export function SocialSignInButtons() {
     ? options.filter(({ id }) => !providers[id]).map(({ id }) => id === "google" ? "Google" : "GitHub")
     : [];
 
+  if (!providers && !loadError) {
+    return (
+      <div className="social-buttons" role="status" aria-label="সোশ্যাল সাইন-ইন অপশন লোড হচ্ছে">
+        <span className="skeleton social-skeleton" />
+        <span className="skeleton social-skeleton" />
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="social-buttons">

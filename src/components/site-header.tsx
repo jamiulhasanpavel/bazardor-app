@@ -13,7 +13,7 @@ export function SiteHeader() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [date, setDate] = useState("");
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
 
   useEffect(() => {
     getCategories().then(setCategories);
@@ -55,7 +55,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="header-actions">
-          {session?.user ? (
+          {sessionPending ? (
+            <div className="header-auth-skeleton" role="status" aria-label="অ্যাকাউন্ট লোড হচ্ছে">
+              <span className="skeleton header-auth-skeleton-link" />
+              <span className="skeleton header-auth-skeleton-button" />
+            </div>
+          ) : session?.user ? (
             <>
               <Link href="/profile" className="profile-link">{session.user.name || "আমার প্রোফাইল"}</Link>
               <button className="button button-outline button-small" onClick={signOut}>সাইন আউট</button>
