@@ -6,6 +6,10 @@ const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient;
 };
 
+export function isAuthConfigured() {
+  return Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
+}
+
 export function getAuth() {
   const databaseUrl = process.env.DATABASE_URL;
   const secret = process.env.BETTER_AUTH_SECRET;

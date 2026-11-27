@@ -2,12 +2,16 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { getAuth } from "@/lib/auth";
+import { getAuth, isAuthConfigured } from "@/lib/auth";
 import { formatPercent, formatPrice, getProduct, unitLabel } from "@/lib/products";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const { slug } = await params;
+  if (!isAuthConfigured()) {
+    redirect(`/signin?callbackUrl=${encodeURIComponent(`/product/${slug}`)}`);
+  }
+
   const session = await getAuth().api.getSession({ headers: await headers() });
 
   if (!session?.user) {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
-type ProviderAvailability = { google: boolean; github: boolean };
+type ProviderAvailability = { emailPassword: boolean; google: boolean; github: boolean };
 type Provider = keyof ProviderAvailability;
 
 export function SocialSignInButtons() {
@@ -49,6 +49,9 @@ export function SocialSignInButtons() {
   const unavailableProviders = providers
     ? options.filter(({ id }) => !providers[id]).map(({ id }) => id === "google" ? "Google" : "GitHub")
     : [];
+  const setupLocation = process.env.NODE_ENV === "production"
+    ? "Vercel Production Environment Variables"
+    : "`.env.local`";
 
   if (!providers && !loadError) {
     return (
@@ -75,9 +78,12 @@ export function SocialSignInButtons() {
         ))}
       </div>
       {loadError && <p role="status">সাইন-ইন অপশন লোড করা যায়নি। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।</p>}
-      {unavailableProviders.length > 0 && (
+      {providers && !providers.emailPassword && (
+        <p role="alert">Authentication চালু করতে Vercel-এর Production Environment Variables-এ `DATABASE_URL` ও `BETTER_AUTH_SECRET` সেট করুন।</p>
+      )}
+      {providers?.emailPassword && unavailableProviders.length > 0 && (
         <p role="status">
-          {unavailableProviders.join(" ও ")} sign-in চালু করতে `.env.local`-এ সংশ্লিষ্ট OAuth Client ID ও Client Secret যোগ করুন।
+          {unavailableProviders.join(" ও ")} sign-in চালু করতে {setupLocation}-এ সংশ্লিষ্ট OAuth Client ID ও Client Secret যোগ করুন।
         </p>
       )}
     </>
