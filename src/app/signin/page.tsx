@@ -23,9 +23,13 @@ function SignInForm() {
     try {
       const result = await authClient.signIn.email({ email, password });
       if (result.error) throw new Error(result.error.message ?? "সাইন ইন করা যায়নি");
-      toast.success("স্বাগতম! সফলভাবে সাইন ইন হয়েছে");
       const callbackUrl = searchParams.get("callbackUrl");
-      router.push(callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/");
+      const destination = new URL(
+        callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/",
+        window.location.origin,
+      );
+      destination.searchParams.set("authNotice", "login");
+      router.push(`${destination.pathname}${destination.search}${destination.hash}`);
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "সাইন ইন করা যায়নি");

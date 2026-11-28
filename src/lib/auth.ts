@@ -6,6 +6,20 @@ const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient;
 };
 
+const productionOrigin = "https://bazardor-app-eight.vercel.app";
+
+function getAuthBaseURL() {
+  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
+
+  if (process.env.VERCEL_ENV === "production") {
+    const productionURL = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    return productionURL ? `https://${productionURL}` : productionOrigin;
+  }
+
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "http://localhost:3000";
+}
+
 export function isAuthConfigured() {
   return Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
 }
@@ -23,7 +37,8 @@ export function getAuth() {
 
   return betterAuth({
     appName: "বাজার দর",
-    baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    baseURL: getAuthBaseURL(),
+    trustedOrigins: [productionOrigin],
     secret,
     database: mongodbAdapter(client.db(), { client }),
     emailAndPassword: { enabled: true },

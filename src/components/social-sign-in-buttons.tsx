@@ -33,7 +33,7 @@ export function SocialSignInButtons() {
 
   async function signIn(provider: Provider) {
     try {
-      const result = await authClient.signIn.social({ provider, callbackURL: "/" });
+      const result = await authClient.signIn.social({ provider, callbackURL: "/?authNotice=login" });
       if (result.error) {
         toast.error(result.error.message ?? `${provider} দিয়ে সাইন ইন করা যায়নি`);
       }

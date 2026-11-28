@@ -28,9 +28,9 @@ npm ci
 npm run dev
 ```
 
-`.env.local`-এ `DATABASE_URL`, `BETTER_AUTH_SECRET` এবং `BETTER_AUTH_URL` সেট করুন। Google ও GitHub sign-in চালু করতে যথাক্রমে `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` এবং `GITHUB_CLIENT_SECRET` যোগ করুন। OAuth provider credentials না থাকলে সংশ্লিষ্ট সোশ্যাল sign-in অপশন নিষ্ক্রিয় থাকবে।
+`.env.local`-এ `DATABASE_URL`, `BETTER_AUTH_SECRET` এবং `BETTER_AUTH_URL=http://localhost:3000` সেট করুন। Google ও GitHub sign-in চালু করতে যথাক্রমে `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` এবং `GITHUB_CLIENT_SECRET` যোগ করুন। OAuth provider credentials না থাকলে সংশ্লিষ্ট সোশ্যাল sign-in অপশন নিষ্ক্রিয় থাকবে।
 
-Vercel deployment-এর জন্য Project Settings → Environment Variables-এ একই variable-গুলো Production environment-এ যোগ করুন। OAuth provider-এ callback URL হিসেবে `https://bazardor-app-eight.vercel.app/api/auth/callback/google` এবং `https://bazardor-app-eight.vercel.app/api/auth/callback/github` অনুমোদন করুন। Secret value repository বা chat-এ commit/share করবেন না।
+Vercel-এর Production Environment Variables-এ `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL=https://bazardor-app-eight.vercel.app` এবং OAuth credentials যোগ করুন, তারপর redeploy করুন। Vercel variable না থাকলে production auth URL স্বয়ংক্রিয়ভাবে production domain থেকে নির্ধারিত হবে। অতিরিক্ত domain ব্যবহার করলে `BETTER_AUTH_TRUSTED_ORIGINS`-এ comma-separated origin যোগ করুন। Google ও GitHub OAuth callback URL যথাক্রমে `https://bazardor-app-eight.vercel.app/api/auth/callback/google` এবং `https://bazardor-app-eight.vercel.app/api/auth/callback/github` অনুমোদন করুন। Secret value repository বা chat-এ commit/share করবেন না।
 
 Production build যাচাই করতে:
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { formatPercent, formatPrice, getCategories, getProducts, type Category, type Product, unitLabel } from "@/lib/products";
@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [date, setDate] = useState("");
@@ -24,6 +25,23 @@ export function SiteHeader() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const notice = searchParams.get("authNotice");
+    if (notice !== "login" && notice !== "logout") return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("authNotice");
+    const query = params.toString();
+
+    if (notice === "login") {
+      toast.success("স্বাগতম! সফলভাবে সাইন ইন হয়েছে");
+    } else {
+      toast.success("সফলভাবে সাইন আউট হয়েছে");
+    }
+
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  }, [pathname, router, searchParams]);
+
   async function signOut() {
     try {
       const result = await authClient.signOut();
@@ -31,8 +49,7 @@ export function SiteHeader() {
         toast.error(result.error.message ?? "সাইন আউট করা যায়নি");
         return;
       }
-      toast.success("সফলভাবে সাইন আউট হয়েছে");
-      router.push("/");
+      router.push("/?authNotice=logout");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "সাইন আউট করা যায়নি");
